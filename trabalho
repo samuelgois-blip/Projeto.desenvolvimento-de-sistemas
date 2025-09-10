@@ -1,0 +1,67 @@
+const express = require('express');
+
+const app = express();
+
+const PORT = 3000;
+
+app.use(express.json());
+
+let items = [
+    { id: 1, nome: 'Item 1', preco: 10.0 },
+    { id: 2, nome: 'Item 2', preco: 20.0 }
+];
+
+app.get('/items', (req, res) => {
+    res.json(items);
+});
+
+
+app.post('/items', (req, res) => {
+    const { nome, preco } = req.body;
+
+    if (!nome || preco === undefined) {
+        return res.status(400).json({ mensagem: 'Nome e preço são obrigatórios.' });
+    }
+  
+    const novoItem = {
+        id: items.length > 0 ? items[items.length - 1].id + 1 : 1,
+        nome,
+        preco
+    };
+    items.push(novoItem);
+    res.status(201).json(novoItem);
+});
+
+app.put('/items/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const { nome, preco } = req.body;
+
+    const itemIndex = items.findIndex(item => item.id === id);
+
+    if (itemIndex !== -1) {
+       
+        items[itemIndex] = { id, nome, preco };
+        res.json(items[itemIndex]);
+    } else {
+        res.status(404).json({ mensagem: 'Item não encontrado.' });
+    }
+});
+
+app.delete('/items/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const itemIndex = items.findIndex(item => item.id === id);
+
+    if (itemIndex !== -1) {
+        const itemRemovido = items.splice(itemIndex, 1);
+        res.json({ mensagem: 'Item removido com sucesso.', item: itemRemovido[0] });
+    } else {
+        res.status(404).json({ mensagem: 'Item não encontrado.' });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`✅ Servidor rodando em http://localhost:${PORT}`);
+});
+
+    
+
